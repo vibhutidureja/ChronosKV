@@ -1,0 +1,106 @@
+services:
+  node-1:
+    build:
+      context: ./storage-node
+      dockerfile: Dockerfile
+    container_name: chronos-node-1
+    environment:
+      - NODE_ID=node-1
+      - WAL_PATH=/app/data/wal.log
+      - CHRONOS_WAL_FSYNC=true
+      - CACHE_CAPACITY=512
+      - HOT_KEY_THRESHOLD=4.0
+    ports:
+      - "8001:8000"
+    volumes:
+      - node1_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/internal/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - chronos-net
+
+  node-2:
+    build:
+      context: ./storage-node
+      dockerfile: Dockerfile
+    container_name: chronos-node-2
+    environment:
+      - NODE_ID=node-2
+      - WAL_PATH=/app/data/wal.log
+      - CHRONOS_WAL_FSYNC=true
+      - CACHE_CAPACITY=512
+      - HOT_KEY_THRESHOLD=4.0
+    ports:
+      - "8002:8000"
+    volumes:
+      - node2_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/internal/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - chronos-net
+
+  node-3:
+    build:
+      context: ./storage-node
+      dockerfile: Dockerfile
+    container_name: chronos-node-3
+    environment:
+      - NODE_ID=node-3
+      - WAL_PATH=/app/data/wal.log
+      - CHRONOS_WAL_FSYNC=true
+      - CACHE_CAPACITY=512
+      - HOT_KEY_THRESHOLD=4.0
+    ports:
+      - "8003:8000"
+    volumes:
+      - node3_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/internal/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - chronos-net
+
+  coordinator:
+    build:
+      context: .
+      dockerfile: coordinator/Dockerfile
+    container_name: chronos-coordinator
+    environment:
+      - SERVER_PORT=8080
+      - CHRONOS_VNODES=100
+      - CHRONOS_REPLICATION_N=3
+      - CHRONOS_QUORUM_W=2
+      - CHRONOS_QUORUM_R=2
+      - CHRONOS_HEARTBEAT_MS=2000
+      - CHRONOS_API_KEYS=chronos-dev-key-2026
+      - NODE_1_URL=http://node-1:8000
+      - NODE_2_URL=http://node-2:8000
+      - NODE_3_URL=http://node-3:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      node-1:
+        condition: service_healthy
+      node-2:
+        condition: service_healthy
+      node-3:
+        condition: service_healthy
+    networks:
+      - chronos-net
+
+volumes:
+  node1_data:
+  node2_data:
+  node3_data:
+
+networks:
+  chronos-net:
+    driver: bridge

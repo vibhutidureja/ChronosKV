@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: chronos-coordinator
+  web:
+    resources:
+      static-locations:
+        - file:/app/dashboard/
+        - file:../dashboard/
+        - file:./dashboard/
+        - classpath:/static/
+
+chronos:
+  virtual-nodes: ${CHRONOS_VNODES:100}
+  replication-factor: ${CHRONOS_REPLICATION_N:3}
+  write-quorum: ${CHRONOS_QUORUM_W:2}
+  read-quorum: ${CHRONOS_QUORUM_R:2}
+  heartbeat-interval-ms: ${CHRONOS_HEARTBEAT_MS:2000}
+  node-timeout-ms: ${CHRONOS_NODE_TIMEOUT_MS:1500}
+  api-keys: ${CHRONOS_API_KEYS:chronos-dev-key-2026}
+  rate-limit:
+    capacity: ${CHRONOS_RATE_LIMIT_CAPACITY:5000}
+    refill-per-second: ${CHRONOS_RATE_LIMIT_REFILL_PER_SEC:2500}
+  nodes:
+    - id: node-1
+      url: ${NODE_1_URL:http://localhost:8001}
+    - id: node-2
+      url: ${NODE_2_URL:http://localhost:8002}
+    - id: node-3
+      url: ${NODE_3_URL:http://localhost:8003}
